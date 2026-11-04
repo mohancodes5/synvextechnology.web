@@ -618,7 +618,7 @@ header:not(.scrolled) {
   max-width: 560px;
   height: auto;
   border-radius: 0;
-  object-fit: contain;
+  object-fit: cover;
   box-shadow: none;
   border: none;
   background: transparent;
@@ -1665,9 +1665,25 @@ header.scrolled {
 }
 
 .logo {
-  gap: 0.35rem;
+  gap: 0.65rem;
   font-size: 1.15rem;
   font-weight: 800;
+}
+
+.logo-image {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  border: 1px solid var(--border-glass);
+  border-radius: 50%;
+  background: #fff;
+  object-fit: cover;
+}
+
+.logo-name {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.28rem;
 }
 
 .logo span {
@@ -1799,8 +1815,9 @@ header.scrolled {
 }
 
 .hero-visual {
-  width: 100%;
-  max-width: none;
+  width: min(100%, 520px);
+  max-width: 520px;
+  margin-left: auto;
   overflow: hidden;
   padding: 0;
   border: 1px solid var(--border-glass);
@@ -1811,8 +1828,8 @@ header.scrolled {
 
 .hero-side-image {
   width: 100%;
-  max-width: none;
-  height: clamp(300px, 34vw, 470px);
+  max-width: 100%;
+  height: clamp(250px, 29vw, 380px);
   border-radius: 17px;
   filter: saturate(0.55);
   object-fit: cover;
@@ -2258,7 +2275,7 @@ footer {
   }
 
   .hero-side-image {
-    height: 270px;
+    height: 240px;
   }
 
   .section {
