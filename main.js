@@ -114,7 +114,7 @@ const init = () => {
   // =========================================================================
   // 6. Scroll Reveal Observer
   // =========================================================================
-  const revealElements = document.querySelectorAll('.reveal, .reveal-left, .reveal-right');
+  const revealElements = document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .timeline');
   
   const revealObserverOptions = {
     root: null,
