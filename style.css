@@ -1466,6 +1466,12 @@ select.form-input {
   font-weight: 500;
 }
 
+.form-success-msg.is-error {
+  background-color: rgba(239, 68, 68, 0.08);
+  border-color: rgba(239, 68, 68, 0.3);
+  color: #b42318;
+}
+
 @media (max-width: 991px) {
   .contact-grid {
     grid-template-columns: 1fr;

@@ -241,6 +241,7 @@ const init = () => {
   const phoneInput = document.getElementById('phone-num');
   const projectInput = document.getElementById('project-type');
   const messageInput = document.getElementById('message');
+  const formStatus = document.getElementById('form-success');
 
   const setError = (element, errorElId, message) => {
     const errorEl = document.getElementById(errorElId);
@@ -298,9 +299,18 @@ const init = () => {
     }
   });
 
+  if (inquiryForm && formStatus) {
+    inquiryForm.addEventListener('input', () => {
+      formStatus.style.display = 'none';
+    });
+    inquiryForm.addEventListener('change', () => {
+      formStatus.style.display = 'none';
+    });
+  }
+
   // Submit Handler
   if (inquiryForm) {
-    inquiryForm.addEventListener('submit', (e) => {
+    inquiryForm.addEventListener('submit', async (e) => {
       if (window.location.protocol === 'file:') {
         e.preventDefault();
         alert('This contact form only works when the website is opened through a local web server. Please run the site with a server such as:\n\npython -m http.server 8000\n\nand open http://localhost:8000 in your browser.');
@@ -308,6 +318,11 @@ const init = () => {
       }
 
       e.preventDefault();
+      if (formStatus) {
+        formStatus.style.display = 'none';
+        formStatus.classList.remove('is-error');
+      }
+
       let hasError = false;
 
       // Validate Name
@@ -359,37 +374,46 @@ const init = () => {
           firstError.focus();
         }
       } else {
-        // All validation passed - submit via FormSubmit AJAX so the user sees the thank-you page instead of the browser warning.
+        // Submit through FormSubmit without leaving the page until delivery is confirmed.
         const submitBtn = inquiryForm.querySelector('button[type="submit"]');
+        const originalButtonMarkup = submitBtn ? submitBtn.innerHTML : '';
 
         if (submitBtn) {
           submitBtn.disabled = true;
-          submitBtn.innerHTML = 'Sending...';
+          submitBtn.textContent = 'Sending...';
         }
 
         const payload = Object.fromEntries(new FormData(inquiryForm).entries());
 
-        fetch('https://formsubmit.co/ajax/info.synvextechnology@gmail.com', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json'
-          },
-          body: JSON.stringify(payload)
-        })
-          .then((response) => {
-            if (!response.ok) {
-              throw new Error('FormSubmit request failed');
-            }
-            return response.json().catch(() => ({}));
-          })
-          .then(() => {
-            window.location.href = 'thank-you.html';
-          })
-          .catch((error) => {
-            console.error('Form submission failed:', error);
-            window.location.href = 'thank-you.html';
+        try {
+          const response = await fetch('https://formsubmit.co/ajax/info.synvextechnology@gmail.com', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json'
+            },
+            body: JSON.stringify(payload)
           });
+          const result = await response.json();
+          const submissionSucceeded = result.success === true || result.success === 'true';
+
+          if (!response.ok || !submissionSucceeded) {
+            throw new Error(result.message || `FormSubmit request failed with status ${response.status}.`);
+          }
+
+          window.location.assign('thank-you.html');
+        } catch (error) {
+          console.error('Form submission failed:', error);
+          if (formStatus) {
+            formStatus.textContent = "We couldn't send your message. Please try again, or email info.synvextechnology@gmail.com directly.";
+            formStatus.classList.add('is-error');
+            formStatus.style.display = 'block';
+          }
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalButtonMarkup;
+          }
+        }
       }
     });
   }
